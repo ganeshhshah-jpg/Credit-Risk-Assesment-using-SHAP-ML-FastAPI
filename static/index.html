@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ML-powered loan default risk assessment — instant credit risk scoring against a tuned decision threshold." />
+  <title>Credit Risk Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Ambient background -->
+  <div class="bg-fx" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="grid-fade"></div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient id="bmGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0" stop-color="#818CF8" />
+              <stop offset="1" stop-color="#5EEAD4" />
+            </linearGradient>
+          </defs>
+          <rect x="1.2" y="1.2" width="29.6" height="29.6" rx="9" stroke="url(#bmGrad)" stroke-width="1.6" />
+          <path d="M8 21.2 12.6 15.4l3.9 3.9L24 10.8" stroke="url(#bmGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="24" cy="10.8" r="1.9" fill="#5EEAD4" />
+        </svg>
+      </span>
+      <span class="brand-text">Credit Risk Assessment</span>
+    </div>
+    <div class="topbar-right">
+      <span class="api-status is-checking" id="apiStatus">
+        <span class="api-dot" aria-hidden="true"></span>
+        <span class="api-status-text" id="apiStatusText">Checking API…</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- Hero -->
+    <section class="hero reveal">
+      <p class="eyebrow">
+        <span class="eyebrow-pill">ML Model</span>
+        <span>Default prediction · FastAPI inference</span>
+      </p>
+      <h1>Score loan applications with <span class="grad-text">data-driven precision</span></h1>
+      <p class="lede">
+        Enter the applicant and loan details below. The model returns a calibrated
+        probability of default and classifies the application against its tuned
+        decision threshold — instantly.
+      </p>
+    </section>
+
+    <!-- Main layout -->
+    <div class="layout">
+
+      <!-- ============ FORM ============ -->
+      <form class="card form-card reveal d1" id="riskForm" novalidate>
+        <div class="card-head">
+          <div>
+            <h2>Application details</h2>
+            <p class="card-sub">All fields feed directly into the scoring model.</p>
+          </div>
+          <span class="chip chip-quiet">11 inputs</span>
+        </div>
+
+        <!-- 01 Applicant profile -->
+        <div class="form-section">
+          <div class="section-title">
+            <span class="section-num">01</span>
+            <h3>Applicant profile</h3>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="person_age">Age</label>
+              <div class="input-wrap">
+                <input id="person_age" name="person_age" type="number" inputmode="numeric"
+                       min="18" max="100" step="1" placeholder="e.g. 34" autocomplete="off" />
+                <span class="suffix">yrs</span>
+              </div>
+              <p class="field-error" data-error-for="person_age"></p>
+            </div>
+
+            <div class="field">
+              <label for="person_income">Annual income</label>
+              <div class="input-wrap has-prefix">
+                <span class="prefix">$</span>
+                <input id="person_income" name="person_income" type="number" inputmode="decimal"
+                       min="0" step="100" placeholder="e.g. 55,000" autocomplete="off" />
+              </div>
+              <p class="field-error" data-error-for="person_income"></p>
+            </div>
+
+            <div class="field">
+              <label for="person_emp_length">Employment length</label>
+              <div class="input-wrap">
+                <input id="person_emp_length" name="person_emp_length" type="number" inputmode="decimal"
+                       min="0" max="60" step="0.5" placeholder="e.g. 4.5" autocomplete="off" />
+                <span class="suffix">years</span>
+              </div>
+              <p class="field-error" data-error-for="person_emp_length"></p>
+            </div>
+
+            <div class="field">
+              <span class="field-label" id="hoLabel">Home ownership</span>
+              <div class="pill-group" role="radiogroup" aria-labelledby="hoLabel">
+                <label class="pill">
+                  <input type="radio" name="person_home_ownership" value="RENT" checked />
+                  <span>Rent</span>
+                </label>
+                <label class="pill">
+                  <input type="radio" name="person_home_ownership" value="MORTGAGE" />
+                  <span>Mortgage</span>
+                </label>
+                <label class="pill">
+                  <input type="radio" name="person_home_ownership" value="OWN" />
+                  <span>Own</span>
+                </label>
+                <label class="pill">
+                  <input type="radio" name="person_home_ownership" value="OTHER" />
+                  <span>Other</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 Loan details -->
+        <div class="form-section">
+          <div class="section-title">
+            <span class="section-num">02</span>
+            <h3>Loan details</h3>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="loan_intent">Loan intent</label>
+              <div class="select-wrap">
+                <select id="loan_intent" name="loan_intent">
+                  <option value="DEBTCONSOLIDATION">Debt consolidation</option>
+                  <option value="EDUCATION">Education</option>
+                  <option value="MEDICAL">Medical</option>
+                  <option value="VENTURE">Venture / business</option>
+                  <option value="HOMEIMPROVEMENT">Home improvement</option>
+                  <option value="PERSONAL">Personal</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label" id="gradeLabel">Loan grade</span>
+              <div class="pill-group pill-group-grades" role="radiogroup" aria-labelledby="gradeLabel">
+                <label class="pill"><input type="radio" name="loan_grade" value="A" checked /><span>A</span></label>
+                <label class="pill"><input type="radio" name="loan_grade" value="B" /><span>B</span></label>
+                <label class="pill"><input type="radio" name="loan_grade" value="C" /><span>C</span></label>
+                <label class="pill"><input type="radio" name="loan_grade" value="D" /><span>D</span></label>
+                <label class="pill"><input type="radio" name="loan_grade" value="E" /><span>E</span></label>
+                <label class="pill"><input type="radio" name="loan_grade" value="F" /><span>F</span></label>
+                <label class="pill"><input type="radio" name="loan_grade" value="G" /><span>G</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="loan_amnt">Loan amount</label>
+              <div class="input-wrap has-prefix">
+                <span class="prefix">$</span>
+                <input id="loan_amnt" name="loan_amnt" type="number" inputmode="decimal"
+                       min="0" step="100" placeholder="e.g. 10,000" autocomplete="off" />
+              </div>
+              <p class="field-error" data-error-for="loan_amnt"></p>
+            </div>
+
+            <div class="field">
+              <label for="loan_int_rate">Interest rate</label>
+              <div class="input-wrap">
+                <input id="loan_int_rate" name="loan_int_rate" type="number" inputmode="decimal"
+                       min="0" max="100" step="0.01" placeholder="e.g. 10.5" autocomplete="off" />
+                <span class="suffix">% APR</span>
+              </div>
+              <p class="field-error" data-error-for="loan_int_rate"></p>
+            </div>
+
+            <div class="field field-wide">
+              <label for="loan_percent_income">
+                Loan-to-income ratio
+                <span class="auto-badge is-auto" id="ratioBadge">auto</span>
+              </label>
+              <div class="input-wrap">
+                <input id="loan_percent_income" name="loan_percent_income" type="number" inputmode="decimal"
+                       min="0" max="100" step="0.1" placeholder="e.g. 18.2" autocomplete="off" />
+                <span class="suffix">%</span>
+              </div>
+              <p class="field-hint">Loan amount as a share of annual income — calculated from the fields above.</p>
+              <p class="field-error" data-error-for="loan_percent_income"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 Credit history -->
+        <div class="form-section">
+          <div class="section-title">
+            <span class="section-num">03</span>
+            <h3>Credit history</h3>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label" id="dofLabel">Prior default on file</span>
+              <div class="pill-group pill-group-yn" role="radiogroup" aria-labelledby="dofLabel">
+                <label class="pill">
+                  <input type="radio" name="cb_person_default_on_file" value="N" checked />
+                  <span>No</span>
+                </label>
+                <label class="pill">
+                  <input type="radio" name="cb_person_default_on_file" value="Y" />
+                  <span>Yes</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cb_person_cred_hist_length">Credit history length</label>
+              <div class="input-wrap">
+                <input id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" type="number" inputmode="numeric"
+                       min="1" max="50" step="1" placeholder="e.g. 6" autocomplete="off" />
+                <span class="suffix">years</span>
+              </div>
+              <p class="field-error" data-error-for="cb_person_cred_hist_length"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="btn-content">
+              <span class="btn-label">Run risk assessment</span>
+              <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="btn-loader" aria-hidden="true"></span>
+          </button>
+          <p class="form-note">
+            Predictions are model estimates produced by a machine-learning pipeline —
+            not a final credit decision.
+          </p>
+        </div>
+      </form>
+
+      <!-- ============ RESULTS ============ -->
+      <aside class="card result-card reveal d2" id="resultCard">
+        <div class="card-head">
+          <div>
+            <h2>Assessment</h2>
+            <p class="card-sub">Model output &amp; risk classification</p>
+          </div>
+          <span class="chip chip-quiet">Threshold&nbsp;<b id="thresholdChip">—</b></span>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState">
+          <div class="gauge gauge-empty" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="gauge-track" cx="60" cy="60" r="52" />
+              <circle class="gauge-fill" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-num">—</span>
+              <span class="gauge-unit">default probability</span>
+            </div>
+          </div>
+          <p class="empty-text">
+            Awaiting application data.<br />
+            Complete the form and run the assessment.
+          </p>
+        </div>
+
+        <!-- Result state -->
+        <div class="result-content is-hidden" id="resultContent">
+          <div class="gauge-wrap">
+            <div class="gauge" id="gauge">
+              <svg viewBox="0 0 120 120">
+                <circle class="gauge-track" cx="60" cy="60" r="52" />
+                <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-num"><span id="probValue">0.00</span><small>%</small></span>
+                <span class="gauge-unit">default probability</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="risk-badge low" id="riskBadge">
+            <span class="risk-icon" id="riskIcon" aria-hidden="true"></span>
+            <div class="risk-copy">
+              <strong id="riskLabel">Low Risk</strong>
+              <span id="riskSub">Within acceptable range</span>
+            </div>
+          </div>
+
+          <div class="scale-block">
+            <div class="scale" aria-hidden="true">
+              <div class="scale-track"></div>
+              <div class="scale-threshold" id="scaleThreshold">
+                <span class="scale-flag">threshold</span>
+              </div>
+              <div class="scale-marker" id="scaleMarker"></div>
+            </div>
+            <div class="scale-labels">
+              <span>0%</span>
+              <span>Probability scale</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <span>Decision threshold</span>
+              <b id="metricThreshold">—</b>
+            </div>
+            <div class="metric">
+              <span>Model prediction</span>
+              <b id="metricPrediction">—</b>
+            </div>
+            <div class="metric">
+              <span>Loan amount</span>
+              <b id="metricAmount">—</b>
+            </div>
+            <div class="metric">
+              <span>Annual income</span>
+              <b id="metricIncome">—</b>
+            </div>
+          </div>
+
+          <p class="verdict" id="verdict"></p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Info strip -->
+    <section class="info-strip">
+      <article class="info-card reveal">
+        <span class="info-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 3 5 13.5h5.5L11 21l8-10.5h-5.5L13 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h3>Instant inference</h3>
+        <p>Sub-second scoring served over a FastAPI endpoint — built for interactive decisioning workflows.</p>
+      </article>
+      <article class="info-card reveal d1">
+        <span class="info-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 8h14M5 16h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <circle cx="10" cy="8" r="2.4" stroke="currentColor" stroke-width="1.7" />
+            <circle cx="15" cy="16" r="2.4" stroke="currentColor" stroke-width="1.7" />
+          </svg>
+        </span>
+        <h3>Tuned decision threshold</h3>
+        <p>Classification uses an optimized probability threshold instead of the naive 0.5 cutoff for balanced precision and recall.</p>
+      </article>
+      <article class="info-card reveal d2">
+        <span class="info-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3l7 3v5c0 4.5-2.9 8.4-7 10-4.1-1.6-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M9 12l2 2 4-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h3>Transparent outputs</h3>
+        <p>Every assessment returns the raw default probability, the threshold applied, and a clear risk label.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Credit Risk Assessment · Powered by FastAPI &amp; scikit-learn</p>
+    <p class="footer-dim">Predictions are machine-learning estimates and do not constitute financial advice.</p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

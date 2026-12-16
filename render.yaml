@@ -1,0 +1,16 @@
+# Render Blueprint — deploys the API + frontend as one web service.
+# Make sure credit_risk_model.pkl and best_threshold.pkl are committed
+# to the repo (or uploaded as part of the project) before deploying.
+
+services:
+  - type: web
+    name: credit-risk-assessment
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"

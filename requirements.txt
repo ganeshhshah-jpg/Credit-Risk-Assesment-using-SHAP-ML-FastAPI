@@ -1,0 +1,15 @@
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29
+joblib>=1.3
+pandas>=2.0
+pydantic>=2.6
+
+# CRITICAL: pinned to match the version your model was trained with.
+# sklearn pickles do NOT load across versions (e.g. 1.6.1 pickles crash on
+# 1.10 with: AttributeError: Can't get attribute '_RemainderColsList').
+# If you ever retrain the model with a different sklearn version, update this
+# pin to match (run `pip show scikit-learn` inside your training environment).
+scikit-learn==1.6.1
+
+xgboost-cpu==3.4.1; sys_platform == "linux"
+xgboost==3.4.1; sys_platform != "linux"
